@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Runner dentro de la VM:  sudo lab list | start <escenario> | check <escenario>
+# Acepta el nombre completo o un prefijo único (ec-02).
+set -euo pipefail
+
+ROOT=/vagrant
+
+usage() {
+  echo "Uso: sudo lab list | start <escenario> | check <escenario> | task <escenario>"
+  exit 2
+}
+
+# Los escenarios viven en scenarios/<dominio>/<escenario>/.
+resolve() {
+  local matches
+  mapfile -t matches < <(find "$ROOT/scenarios" -mindepth 2 -maxdepth 2 -type d -name "$1*" | sort)
+  case ${#matches[@]} in
+    0) echo "No existe el escenario '$1'." >&2; exit 2 ;;
+    1) echo "${matches[0]}" ;;
+    *) echo "'$1' es ambiguo: ${matches[*]##*/}" >&2; exit 2 ;;
+  esac
+}
+
+cmd=${1:-}
+[ -n "$cmd" ] || usage
+
+case $cmd in
+  list)
+    for dom in "$ROOT"/scenarios/*/; do
+      printf '\n%s\n' "$(sed -n '1s/^# //p' "$dom/README.md")"
+      for d in "$dom"*/; do
+        [ -d "$d" ] || continue
+        printf '  %-24s %s\n' "$(basename "$d")" "$(sed -n '1s/^# //p' "$d/README.md")"
+      done
+    done
+    ;;
+  start)
+    [ $# -ge 2 ] || usage
+    dir=$(resolve "$2")
+    bash "$dir/setup.sh"
+    echo
+    cat "$dir/README.md"
+    ;;
+  task)
+    [ $# -ge 2 ] || usage
+    dir=$(resolve "$2")
+    cat "$dir/README.md"
+    ;;
+  check)
+    [ $# -ge 2 ] || usage
+    dir=$(resolve "$2")
+    echo "Verificando $(basename "$dir") en $(hostname)..."
+    bash "$dir/check.sh"
+    ;;
+  *) usage ;;
+esac

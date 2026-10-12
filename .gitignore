@@ -1,0 +1,25 @@
+# Estado local de Vagrant: IDs de máquinas, claves SSH, snapshots. Se regenera con `make up`.
+.vagrant/
+*.box
+
+# Imágenes de disco y logs que puedan quedar al probar escenarios fuera de la VM.
+*.img
+*.qcow2
+*.vdi
+*.vmdk
+*.log
+
+# Editores y sistema operativo.
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Configuración local de Claude Code.
+.claude/settings.local.json
+
+# Borradores personales.
+tmp/
+notas/
