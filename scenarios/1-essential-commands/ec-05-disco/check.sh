@@ -12,8 +12,9 @@ uso_bajo() {
 actual_intacto() { sha256sum --quiet -c "$LAB_STATE/05-actual.sha256"; }
 
 sin_borrados_abiertos() {
-  # lsof +L1: archivos abiertos con 0 links (borrados).
-  ! lsof -nP +L1 /data 2>/dev/null | grep -q /data
+  # +L1: archivos abiertos con 0 links (borrados). Sin -a, lsof une las condiciones con O
+  # y lista también todo lo abierto en /data; con -a exige las dos.
+  ! lsof -nP -a +L1 /data 2>/dev/null | grep -q /data
 }
 
 oculto() { local a; a=$(answer 05-oculto); [ "${a%/}" = /data/cache/.tmp ]; }

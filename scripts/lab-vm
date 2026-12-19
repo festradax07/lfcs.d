@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Runner dentro de la VM:  sudo lab list | start <escenario> | check <escenario>
+# Runner dentro de la VM:
+#   sudo lab list
+#   sudo lab start <escenario>     corre setup.sh y muestra el enunciado
+#   sudo lab task  <escenario>     muestra el enunciado
+#   sudo lab check <escenario>     corre check.sh
+#   sudo lab test  <escenario|all> prueba el escenario con su solución automática
 # Acepta el nombre completo o un prefijo único (ec-02).
 set -euo pipefail
 
 ROOT=/vagrant
+# shellcheck source=../lib/lab.sh
+source "$ROOT/lib/lab.sh"
 
-usage() {
-  echo "Uso: sudo lab list | start <escenario> | check <escenario> | task <escenario>"
-  exit 2
-}
+usage() { sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2; }
 
 # Los escenarios viven en scenarios/<dominio>/<escenario>/.
 resolve() {
@@ -21,19 +25,35 @@ resolve() {
   esac
 }
 
+# Prueba de un escenario, para quien lo desarrolla (no para practicar):
+#   1. setup.sh dos veces (tiene que ser idempotente)
+#   2. check.sh tiene que FALLAR: si pasa sin hacer nada, el escenario no evalúa
+#   3. tests/solutions/<id>.sh
+#   4. check.sh tiene que PASAR
+test_one() {
+  local dir=$1 id sol
+  id=$(basename "$dir")
+  sol=$ROOT/tests/solutions/$id.sh
+  printf '\n\033[1m== %s en %s\033[0m\n' "$id" "$(hostname)"
+  if [ ! -f "$sol" ]; then
+    echo "  sin solución en tests/solutions/$id.sh"
+    return 1
+  fi
+  bash "$dir/setup.sh" >/dev/null 2>&1 || { echo "  setup.sh falló (1.ª corrida)"; return 1; }
+  bash "$dir/setup.sh" >/dev/null 2>&1 || { echo "  setup.sh falló (2.ª corrida: no es idempotente)"; return 1; }
+  if bash "$dir/check.sh" >/dev/null 2>&1; then
+    echo "  check.sh pasa sin resolver nada"
+    return 1
+  fi
+  bash "$sol" || { echo "  la solución terminó con error"; return 1; }
+  bash "$dir/check.sh"
+}
+
 cmd=${1:-}
 [ -n "$cmd" ] || usage
 
 case $cmd in
-  list)
-    for dom in "$ROOT"/scenarios/*/; do
-      printf '\n%s\n' "$(sed -n '1s/^# //p' "$dom/README.md")"
-      for d in "$dom"*/; do
-        [ -d "$d" ] || continue
-        printf '  %-24s %s\n' "$(basename "$d")" "$(sed -n '1s/^# //p' "$d/README.md")"
-      done
-    done
-    ;;
+  list) list_scenarios "$ROOT" ;;
   start)
     [ $# -ge 2 ] || usage
     dir=$(resolve "$2")
@@ -51,6 +71,23 @@ case $cmd in
     dir=$(resolve "$2")
     echo "Verificando $(basename "$dir") en $(hostname)..."
     bash "$dir/check.sh"
+    ;;
+  test)
+    [ $# -ge 2 ] || usage
+    if [ "$2" = all ]; then
+      mapfile -t dirs < <(find "$ROOT/scenarios" -mindepth 2 -maxdepth 2 -type d | sort)
+    else
+      dirs=("$(resolve "$2")")
+    fi
+    fallidos=()
+    for d in "${dirs[@]}"; do test_one "$d" || fallidos+=("$(basename "$d")"); done
+    echo
+    if [ ${#fallidos[@]} -eq 0 ]; then
+      printf '\033[32mTodos los escenarios probados pasan (%d).\033[0m\n' "${#dirs[@]}"
+    else
+      printf '\033[31mFallaron %d de %d: %s\033[0m\n' "${#fallidos[@]}" "${#dirs[@]}" "${fallidos[*]}"
+      exit 1
+    fi
     ;;
   *) usage ;;
 esac

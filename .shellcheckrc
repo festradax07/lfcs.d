@@ -1,0 +1,2 @@
+# Las directivas "# shellcheck source=" son relativas a cada script.
+source-path=SCRIPTDIR

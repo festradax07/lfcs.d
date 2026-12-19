@@ -5,15 +5,18 @@
 #   scripts/lab start <esc> [nodo]      prepara el escenario (nodo por defecto: ubuntu)
 #   scripts/lab check <esc> [nodo]      verifica la solución
 #   scripts/lab task <esc> [nodo]       vuelve a mostrar el enunciado
-#   scripts/lab reset [nodo]            vuelve al snapshot base (todos si no se indica)
+#   scripts/lab test <esc|all> [nodo]   prueba el escenario con su solución automática
+#   scripts/lab reset [nodo...]         vuelve al snapshot base (todos si no se indica)
 #   scripts/lab list
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=../lib/lab.sh
+source lib/lab.sh
 
-NODES=(ubuntu alma)
+NODES=(server ubuntu alma)
 DEFAULT_NODE=ubuntu
 
-usage() { sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2; }
+usage() { sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2; }
 
 in_node() {
   local node=$1
@@ -31,16 +34,8 @@ case $cmd in
     vagrant up
     for n in "${NODES[@]}"; do vagrant snapshot save -f "$n" base; done
     ;;
-  list)
-    for dom in scenarios/*/; do
-      printf '\n%s\n' "$(sed -n '1s/^# //p' "$dom/README.md")"
-      for d in "$dom"*/; do
-        [ -d "$d" ] || continue
-        printf '  %-24s %s\n' "$(basename "$d")" "$(sed -n '1s/^# //p' "$d/README.md")"
-      done
-    done
-    ;;
-  start | check | task)
+  list) list_scenarios . ;;
+  start | check | task | test)
     [ $# -ge 1 ] || usage
     in_node "${2:-$DEFAULT_NODE}" "$cmd" "$1"
     ;;

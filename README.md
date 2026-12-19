@@ -10,11 +10,14 @@ El examen es práctico y sin internet: la única referencia es el sistema (`man`
 ## Cómo funciona
 
 ```
-Vagrantfile          2 nodos: ubuntu (24.04) y alma (9), red privada 192.168.56.0/24
-provision/base.sh    estado base: man-db, git, openssl, sysstat, lsof...
+Vagrantfile          3 nodos en 192.168.56.0/24: server (.10), ubuntu 24.04 (.11), alma 9 (.12)
+                     ubuntu y alma: 3 discos extra, 2 placas para bonding, virtualización anidada
+provision/base.sh    estado base de los tres: man-db, git, openssl, sysstat, lsof, /etc/hosts
+provision/server.sh  servicios de apoyo en server: NFS, NBD, NTP, LDAP, backends HTTP
 lib/lab.sh           helpers compartidos (check, answer, summary)
 scripts/lab          runner del host: up, start, check, reset
 scripts/lab-vm       runner dentro del nodo (/usr/local/bin/lab)
+tests/solutions/     una solución automática por escenario, para `make test` (spoilers)
 scenarios/<dominio>/ una carpeta por dominio del LFCS, con un README de competencias
   <id>/
     README.md        el enunciado, como en el examen
@@ -31,14 +34,15 @@ Los dominios son `1-essential-commands`, `2-operations-deployment`, `3-networkin
 
 ## Uso
 
-Requisitos: Vagrant y VirtualBox (o libvirt con boxes compatibles, ver el `Vagrantfile`).
+Requisitos: Vagrant con libvirt (`vagrant-libvirt`) o VirtualBox. La box se elige sola según
+el proveedor. Los tres nodos usan 5 GB de RAM en total.
 
 ```bash
 make up                       # levanta los nodos y guarda el snapshot "base"
 make start S=ec-02            # prepara el escenario en ubuntu y muestra el enunciado
 vagrant ssh ubuntu            # a resolverlo desde la terminal
 sudo lab check ec-02          # adentro del nodo (o make check S=ec-02 desde el host)
-make reset                    # vuelve ambos nodos al snapshot base
+make reset                    # vuelve los nodos al snapshot base
 make start S=ec-02 NODE=alma  # el mismo escenario en la otra familia
 ```
 
@@ -122,6 +126,10 @@ octubre de 2026). ✅ escenario creado · 📝 resuelto y documentado · ⬜ pen
 2. `setup.sh` empieza con `source /vagrant/lib/lab.sh` y `prepare`, y tiene que ser
    **idempotente**: correrlo dos veces deja el mismo estado inicial.
 3. `check.sh` usa `check "descripción" <comando o función>` y termina con `summary`.
-4. Probarlo en los dos nodos y actualizar la tabla de cobertura.
+4. `tests/solutions/<id>.sh` con una solución automática.
+5. `make test S=<id>` y `make test S=<id> NODE=alma`: corre el setup dos veces, comprueba que
+   el check **falla** sin resolver, aplica la solución y comprueba que el check **pasa**.
+6. Actualizar la tabla de cobertura.
 
-`make lint` corre `shellcheck` y valida el `Vagrantfile` (todavía no hay CI configurada).
+`make lint` corre `shellcheck` y valida el `Vagrantfile` (si no están instalados, los usa por
+Docker). La CI de GitHub Actions corre `make lint` en cada push.
