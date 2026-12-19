@@ -20,13 +20,17 @@ El `README.md` de la raíz es la presentación; esto es el manual.
 
 - **Vagrant** (2.3 o más nuevo).
 - Un proveedor de virtualización:
-  - **VirtualBox** (el camino por defecto, sin configuración extra), o
-  - **libvirt/KVM** con el plugin `vagrant-libvirt`. En ese caso hay que usar boxes que
-    tengan versión libvirt (ver [componentes.md](componentes.md#vagrantfile)).
+  - **libvirt/KVM** con el plugin `vagrant-libvirt` (el camino probado), o
+  - **VirtualBox** (sin probar; los discos extra necesitan `VAGRANT_EXPERIMENTAL=disks`).
+
+  La box se elige sola según el proveedor (ver [componentes.md](componentes.md#vagrantfile)).
+- **Virtualización anidada** activada en el host, para la competencia de libvirt:
+  `cat /sys/module/kvm_intel/parameters/nested` (o `kvm_amd`) tiene que dar `Y`.
 - `make` (opcional; todo se puede hacer con `scripts/lab`).
 - `rsync` (Vagrant lo usa para copiar el repo a los nodos).
-- Para desarrollar escenarios: `shellcheck` y `ruby` (los usa `make lint`).
-- Recursos: dos VMs de 1 GB de RAM y 1 CPU cada una.
+- Para desarrollar escenarios: `shellcheck` y `ruby` (los usa `make lint`), o Docker.
+- Recursos: 5 GB de RAM (server 1 GB, ubuntu y alma 2 GB cada uno) y unos 8 GB de disco
+  para boxes y VMs. Los discos extra crecen a medida que se usan (hasta 6 GB por nodo).
 
 ### 2. Primera vez
 
@@ -36,8 +40,8 @@ Desde la raíz del repo:
 make up
 ```
 
-Esto hace `vagrant up` de los dos nodos (`ubuntu` y `alma`), corre `provision/base.sh` en
-cada uno y guarda un snapshot llamado `base`. La primera vez tarda porque baja las boxes.
+Esto hace `vagrant up` de los tres nodos (`server`, `ubuntu` y `alma`), los provisiona y
+guarda un snapshot llamado `base` en cada uno. La primera vez tarda porque baja las boxes.
 
 ### 3. Ciclo de práctica
 
@@ -48,7 +52,7 @@ vagrant ssh ubuntu            # entrar al nodo y resolver
   sudo lab task ec-02         #   (adentro) volver a leer el enunciado
   sudo lab check ec-02        #   (adentro) verificar
 make check S=ec-02            # o verificar desde el host
-make reset                    # volver los dos nodos al snapshot base
+make reset                    # volver los nodos al snapshot base
 ```
 
 Para practicar en AlmaLinux, se agrega `NODE=alma` a `start`, `check` y `task`, y se entra
@@ -73,6 +77,7 @@ vagrant destroy -f            # borra las VMs y sus snapshots; después hace fal
 | `make start S=<id> [NODE=alma]` | `sudo lab start <id>` | Corre `setup.sh` y muestra el enunciado |
 | `make task S=<id> [NODE=alma]` | `sudo lab task <id>` | Muestra el enunciado |
 | `make check S=<id> [NODE=alma]` | `sudo lab check <id>` | Corre `check.sh` |
+| `make test [S=<id>] [NODE=alma]` | `sudo lab test <id\|all>` | Prueba escenarios con su solución automática (para desarrollar) |
 | `make reset [ONLY=alma]` | — | Restaura el snapshot `base` |
 | `make down` | — | `vagrant halt` |
 | `make lint` | — | `shellcheck` sobre los scripts y `ruby -c Vagrantfile` |

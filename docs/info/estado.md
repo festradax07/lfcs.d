@@ -1,63 +1,73 @@
 # Estado del repo
 
-Revisión del 12 de octubre de 2026.
+Revisión del 19 de diciembre de 2026 (fases 0 y 1 del plan).
 
 ## Lo que hay
 
-- Infraestructura completa: `Vagrantfile` con dos nodos, provisionamiento, runners de host y
-  de nodo, biblioteca de checks, `Makefile`.
-- **7 escenarios**, todos de Essential Commands (`ec-00` a `ec-06`). Cubren las seis
-  competencias del dominio más uno transversal de documentación.
-- Carpetas para los otros cuatro dominios, cada una con la lista de competencias y sin
-  escenarios.
-- Plantilla para documentar soluciones (`docs/solucion-template.md`); todavía no hay
-  ningún `SOLUCION.md`.
+- **Tres nodos** sobre libvirt, probados: `server` (servicios de apoyo), `ubuntu` 24.04 y
+  `alma` 9. Los nodos de práctica tienen 3 discos extra, 2 placas para bonding y
+  virtualización anidada.
+- **`server`** con NFS, NBD, NTP (chrony), LDAP (slapd) y dos backends HTTP, verificados
+  desde los nodos de práctica.
+- **7 escenarios** de Essential Commands (`ec-00` a `ec-06`), con solución automática en
+  `tests/solutions/`.
+- **`make test`**: prueba cada escenario de punta a punta (idempotencia del setup, check
+  que falla antes y pasa después).
+- **`make lint`** pasa limpio (por Docker si no hay `shellcheck`/`ruby`) y corre en CI
+  (`.github/workflows/lint.yml`).
 
-Cobertura del temario: 6 de 34 competencias oficiales (todo Essential Commands, que pesa
-20 % del examen).
+Cobertura del temario: 6 de 34 competencias oficiales (todo Essential Commands, 20 % del
+examen). El temario oficial se revisó el 19/12/2026 contra la página de la Linux
+Foundation (modificada el 25/11/2026): sin cambios respecto de `temario-lfcs.md`.
+
+## Resultado de las pruebas
+
+`make test` con los 7 escenarios: **7/7 en ubuntu y 7/7 en alma**. Snapshots `base`
+guardados y `make reset` probado en libvirt.
 
 ## Cambios de esta revisión
 
-- Escenarios movidos de `scenarios/<id>/` a `scenarios/<dominio>/<id>/`.
-- `scripts/lab-vm`: `resolve` busca a profundidad 2; `list` agrupa por dominio.
-- `scripts/lab`: `list` agrupa por dominio; la ayuda incluye `task`.
-- Comentarios `# shellcheck source=` de los escenarios ajustados a `../../../lib/lab.sh`.
-- `.gitignore` nuevo.
-- README raíz: estructura nueva, `ec-00` dentro de Essential Commands, y se quitó la
-  mención a una CI que no existe.
-- Esta documentación (`docs/info/`).
+**Infraestructura**
+
+- `Vagrantfile`: nodo `server`; discos, placas y virtualización anidada en los nodos de
+  práctica; 2 GB y 2 CPU; box según el proveedor (`cloud-image/ubuntu-24.04` y
+  `almalinux/9` en libvirt, porque las `bento/*` no publican versión libvirt).
+- `provision/server.sh` nuevo.
+- `provision/base.sh`: `/etc/hosts` con los tres nodos; `rsync`; symlink `/usr/bin/lab`;
+  placas de bonding sin conexión automática en NetworkManager.
+- `scripts/lab` y `scripts/lab-vm`: comando `test`; el listado se movió a
+  `list_scenarios` en `lib/lab.sh` (ya no está duplicado); `reset` y `up` incluyen `server`.
+- `Makefile`: objetivo `test`; `lint` con fallback a Docker e incluye `tests/`.
+- `.shellcheckrc` (`source-path=SCRIPTDIR`) y CI de lint.
+
+**Bugs encontrados al probar**
+
+- **`ec-05` no se podía aprobar.** `lsof +L1 /data` une las condiciones con O y listaba
+  cualquier archivo abierto en `/data`, así que el check fallaba aun resuelto. Ahora usa
+  `lsof -a +L1 /data`.
+- **`sudo lab` no existía en Alma.** El `secure_path` de sudo en la familia Red Hat no
+  incluye `/usr/local/bin`. Se agregó `/usr/bin/lab`.
+- **NetworkManager configuraba las placas de bonding en Alma** con DHCP automático.
 
 ## Limitaciones conocidas
 
-- **Sin commits.** El repo está inicializado pero todo está sin trackear.
-- **Sin CI.** `make lint` existe, pero no hay workflow que lo corra.
-- **`make lint` no corre en este host**: faltan `shellcheck` y `ruby`
-  (`sudo apt install shellcheck ruby`).
-- **El `Vagrantfile` es de solo lectura** en el working tree. Si fue a propósito, está bien;
-  si no, `chmod u+w Vagrantfile`.
-- **libvirt**: las boxes `bento/*` se publican sobre todo para VirtualBox, VMware y
-  Parallels. Con libvirt hay que pasar otras boxes por `LFCS_UBUNTU_BOX`/`LFCS_ALMA_BOX`.
-  `vagrant snapshot` con libvirt depende de la versión del plugin `vagrant-libvirt`.
+- **Disco del host**: quedaban ~22 GB libres antes de bajar las boxes. Los discos extra son
+  *sparse*, pero conviene vigilar el espacio cuando haya escenarios de Storage.
+- **VirtualBox sin probar.** La configuración está, pero solo se probó libvirt.
+- **NBD en Alma**: el módulo `nbd` está, pero `nbd-client` no viene en los repos base (hace
+  falta EPEL). Los escenarios de NBD tienen que instalarlo o correr solo en ubuntu.
+- **Hostname**: Ubuntu muestra `ubuntu` y Alma `alma.lab.local` (cloud-init y la imagen de
+  Alma tratan distinto el FQDN). No afecta a los escenarios.
 - **`ec-00` se puede "arreglar solo"**: `man-db` trae un timer diario (en Ubuntu) que
-  regenera el índice. Si el nodo queda prendido mucho tiempo después de `make start`, la
-  primera tarea puede aparecer resuelta.
-- **`ec-03` pone la CPU al 100 %**: con 1 CPU, `vagrant ssh` y la terminal van lentas hasta
-  frenar `cache-warmer`.
-- **`ec-05` no es persistente**: el montaje loop de `/data` no está en `/etc/fstab`. Tras un
-  reboot del nodo hay que volver a correr `make start S=ec-05`.
-- **Código duplicado**: el listado de escenarios está implementado igual en `scripts/lab` y
-  en `scripts/lab-vm`. Si cambia el formato, hay que tocar los dos.
-- Los escenarios no se probaron en las VMs como parte de esta revisión. Se verificaron el
-  listado y la resolución de nombres con la estructura nueva, y la sintaxis de los runners
-  (`bash -n`).
+  regenera el índice.
+- **`ec-03` pone la CPU al 100 %** de un núcleo hasta frenar `cache-warmer` (con 2 CPU ya
+  no traba la terminal).
+- **`ec-05` no es persistente**: el montaje loop de `/data` no está en `/etc/fstab`.
+- La CI solo corre el lint: las pruebas de escenarios necesitan VMs y se corren a mano con
+  `make test`.
 
-## Próximos pasos sugeridos
+## Próximos pasos
 
-1. Primer commit.
-2. Instalar `shellcheck` y `ruby` y pasar `make lint`.
-3. `make up` y correr cada escenario en los dos nodos para confirmar que la reorganización
-   no rompió nada.
-4. Escenarios de los dominios con más peso: Operations Deployment y Networking (25 % cada
-   uno). Candidatos sencillos para arrancar: `od-01-sysctl`, `od-02-cron`, `net-01-ssh`,
-   `net-02-firewall`.
-5. Un workflow de CI que corra `make lint`.
+Fase 2 (teoría) y fase 3 (escenarios por dominio). Ver el plan en la conversación de
+planificación; candidatos para empezar: `od-01-sysctl`, `od-02-cron-timers`,
+`net-01-ip-dns`, `st-01-lvm`.

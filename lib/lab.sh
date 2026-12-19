@@ -51,6 +51,19 @@ purge_unit() {
   systemctl reset-failed >/dev/null 2>&1 || true
 }
 
+# Lista los escenarios agrupados por dominio. La usan los dos runners (host y nodo).
+# list_scenarios <raíz del repo>
+list_scenarios() {
+  local dom d
+  for dom in "$1"/scenarios/*/; do
+    printf '\n%s\n' "$(sed -n '1s/^# //p' "$dom/README.md")"
+    for d in "$dom"*/; do
+      [ -d "$d" ] || continue
+      printf '  %-24s %s\n' "$(basename "$d")" "$(sed -n '1s/^# //p' "$d/README.md")"
+    done
+  done
+}
+
 summary() {
   local total=$((_pass + _fail))
   echo

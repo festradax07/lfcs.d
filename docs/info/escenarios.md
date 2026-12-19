@@ -83,7 +83,9 @@ Todos se pueden resolver en cualquiera de los dos nodos.
 - **Setup**: dos unidades con `Restart=always`: `cache-warmer.service` (bucle infinito de
   CPU) y `metrics-flush.service` (un hijo `dd` escribe 20 MB con `fsync` cada segundo).
 - **Qué se espera**: encontrar los PIDs con `top`/`pidstat -d`, pasar a la unidad con
-  `systemctl status <pid>` o `ps -o unit=`; `systemctl disable --now` o `mask` la primera;
+  `systemctl status <pid>` o `ps -o unit=`; `systemctl disable --now` la primera (`mask` no
+  funciona mientras el archivo de la unidad esté en `/etc/systemd/system`, porque el
+  symlink a `/dev/null` iría justo ahí);
   `Nice=15` en la segunda con `systemctl edit` y reiniciarla.
 - **Check**: respuestas correctas; `cache-warmer` inactiva y `disabled`/`masked`, y sigue
   muerta a los 4 s; `metrics-flush` activa, habilitada, con `Nice>=15` en la unidad y en el
@@ -112,7 +114,8 @@ Todos se pueden resolver en cualquiera de los dos nodos.
   o `du -a` para el oculto; `lsof +L1` para el archivo borrado; reiniciar el servicio (o
   truncar vía `/proc/<pid>/fd/N`) para liberar; borrar archivados u oculto.
 - **Check**: uso de `/data` < 50 %; hash de los logs vigentes intacto; `log-shipper`
-  activo; `lsof +L1` no muestra nada en `/data`; respuesta `/data/cache/.tmp`.
+  activo; `lsof -a +L1 /data` no muestra nada (con `-a`: sin él, lsof une las condiciones
+  con O y lista todo lo abierto en `/data`); respuesta `/data/cache/.tmp`.
 - **Nota**: el montaje no está en `/etc/fstab`, así que no sobrevive un reboot. Es a
   propósito: el escenario no evalúa persistencia de montajes.
 
@@ -148,7 +151,9 @@ Todos se pueden resolver en cualquiera de los dos nodos.
 4. **`check.sh`**: `require_root`, una función por verificación, una línea `check` por
    tarea, `summary` al final. Verifica el estado, no el método. Si algo tiene que ser
    persistente, lo verifica en la configuración y en el proceso que está corriendo.
-5. Probar en los dos nodos: `make start S=<id>`, resolver, `make check S=<id>`, y lo mismo
-   con `NODE=alma`. Correr `make start` dos veces seguidas para comprobar la idempotencia.
-6. Correr `make lint`.
-7. Actualizar la tabla de cobertura del README raíz, el README del dominio y este archivo.
+5. **`tests/solutions/<id>.sh`**: una solución automática (ver
+   [componentes.md](componentes.md#testssolutions)).
+6. `make test S=<id>` y `make test S=<id> NODE=alma`. Comprueba la idempotencia del setup,
+   que el check falle sin resolver y que pase con la solución.
+7. Correr `make lint`.
+8. Actualizar la tabla de cobertura del README raíz, el README del dominio y este archivo.
