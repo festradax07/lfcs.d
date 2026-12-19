@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Troubleshoot diskspace issues · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/05-disco.md` (leela antes, no durante)
+
 `/data` está casi lleno y producción se queja. Hay que liberar espacio sin romper nada.
 
 ## Tareas

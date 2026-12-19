@@ -156,4 +156,7 @@ Todos se pueden resolver en cualquiera de los dos nodos.
 6. `make test S=<id>` y `make test S=<id> NODE=alma`. Comprueba la idempotencia del setup,
    que el check falle sin resolver y que pase con la solución.
 7. Correr `make lint`.
-8. Actualizar la tabla de cobertura del README raíz, el README del dominio y este archivo.
+8. Si la competencia todavía no tiene guía teórica, escribirla en `teoria/<dominio>/`
+   siguiendo la estructura de `teoria/README.md`, y enlazarla desde el `README.md` del
+   escenario (línea `**Teoría:**`).
+9. Actualizar la tabla de cobertura del README raíz, el README del dominio y este archivo.

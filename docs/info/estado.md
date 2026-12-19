@@ -1,8 +1,13 @@
 # Estado del repo
 
-Revisión del 19 de diciembre de 2026 (fases 0 y 1 del plan).
+Revisión del 19 de diciembre de 2026 (fases 0 y 1 del plan, y teoría de Essential Commands).
 
 ## Lo que hay
+
+- **Teoría de Essential Commands completa** en `teoria/1-essential-commands/`: una guía por
+  competencia (7, incluida la de documentación), un índice con orden de estudio y un
+  cheatsheet del dominio. Cada dato que depende de la distribución y cada ejemplo de
+  OpenSSL se comprobó en los nodos ubuntu y alma.
 
 - **Tres nodos** sobre libvirt, probados: `server` (servicios de apoyo), `ubuntu` 24.04 y
   `alma` 9. Los nodos de práctica tienen 3 discos extra, 2 placas para bonding y
@@ -68,6 +73,7 @@ guardados y `make reset` probado en libvirt.
 
 ## Próximos pasos
 
-Fase 2 (teoría) y fase 3 (escenarios por dominio). Ver el plan en la conversación de
-planificación; candidatos para empezar: `od-01-sysctl`, `od-02-cron-timers`,
-`net-01-ip-dns`, `st-01-lvm`.
+- Teoría de los otros cuatro dominios, con la misma estructura (`teoria/README.md`).
+- Fase 3, escenarios por dominio. Candidatos para empezar: `od-01-sysctl`,
+  `od-02-cron-timers`, `net-01-ip-dns`, `st-01-lvm`.
+- Quiz en terminal (`lab quiz`) a partir de las preguntas de autoevaluación.

@@ -7,6 +7,10 @@ verificador automático para cada uno.
 El examen es práctico y sin internet: la única referencia es el sistema (`man`, `apropos`,
 `--help`). Por eso acá se entrena igual que se rinde, desde la terminal del nodo.
 
+Cada competencia tiene dos partes: una **guía teórica** en [`teoria/`](teoria/README.md)
+(cómo funciona, comandos, diferencias Ubuntu/Alma, cómo encontrarlo en `man`, preguntas de
+autoevaluación) y un **escenario práctico** en `scenarios/`.
+
 ## Cómo funciona
 
 ```
@@ -24,6 +28,7 @@ scenarios/<dominio>/ una carpeta por dominio del LFCS, con un README de competen
     setup.sh         deja el sistema roto o en el estado inicial
     check.sh         verifica el resultado (exit 0 = completo)
     SOLUCION.md      cómo lo resolví (se escribe después, ver docs/solucion-template.md)
+teoria/<dominio>/    guía teórica por competencia + cheatsheet del dominio
 docs/info/           documentación técnica del laboratorio (empezar por docs/info/README.md)
 ```
 
@@ -57,19 +62,21 @@ Las respuestas de texto van en `/root/respuestas/<archivo>`, como pide cada enun
 ## Cobertura del temario
 
 Basada en los *Domains & Competencies* oficiales de la Linux Foundation (revisados en
-octubre de 2026). ✅ escenario creado · 📝 resuelto y documentado · ⬜ pendiente
+diciembre de 2026). ✅ escenario creado · 📝 resuelto y documentado · ⬜ pendiente
 
 ### Essential Commands — 20 %
 
-| Competencia | Escenario | Estado |
-|---|---|---|
-| Documentación del sistema (transversal, no es competencia oficial) | `ec-00-apropos` | ✅ |
-| Basic Git Operations | `ec-01-git` | ✅ |
-| Create, configure, and troubleshoot services | `ec-02-servicio` | ✅ |
-| Monitor and troubleshoot system performance and services | `ec-03-rendimiento` | ✅ |
-| Determine application and service specific constraints | `ec-04-restricciones` | ✅ |
-| Troubleshoot diskspace issues | `ec-05-disco` | ✅ |
-| Work with SSL certificates | `ec-06-ssl` | ✅ |
+Teoría completa: [guías](teoria/1-essential-commands/README.md) · [cheatsheet](teoria/1-essential-commands/cheatsheet.md)
+
+| Competencia | Teoría | Escenario | Estado |
+|---|---|---|---|
+| Documentación del sistema (transversal, no es competencia oficial) | [Documentación](teoria/1-essential-commands/00-documentacion.md) | `ec-00-apropos` | ✅ |
+| Basic Git Operations | [Git](teoria/1-essential-commands/01-git.md) | `ec-01-git` | ✅ |
+| Create, configure, and troubleshoot services | [Servicios](teoria/1-essential-commands/02-servicios.md) | `ec-02-servicio` | ✅ |
+| Monitor and troubleshoot system performance and services | [Rendimiento](teoria/1-essential-commands/03-rendimiento.md) | `ec-03-rendimiento` | ✅ |
+| Determine application and service specific constraints | [Restricciones](teoria/1-essential-commands/04-restricciones.md) | `ec-04-restricciones` | ✅ |
+| Troubleshoot diskspace issues | [Disco](teoria/1-essential-commands/05-disco.md) | `ec-05-disco` | ✅ |
+| Work with SSL certificates | [SSL/TLS](teoria/1-essential-commands/06-ssl.md) | `ec-06-ssl` | ✅ |
 
 ### Operations Deployment — 25 %
 

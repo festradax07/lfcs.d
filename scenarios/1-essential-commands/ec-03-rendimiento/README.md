@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Monitor and troubleshoot system performance and services · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/03-rendimiento.md` (leela antes, no durante)
+
 El nodo está lento. Hay al menos un proceso que se come la CPU y otro que escribe en disco
 sin parar. Ninguno tiene un nombre que lo delate en `ps`.
 
