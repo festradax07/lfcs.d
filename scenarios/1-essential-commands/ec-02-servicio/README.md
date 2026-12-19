@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Create, configure, and troubleshoot services · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/02-servicios.md` (leela antes, no durante)
+
 `heartbeat.service` debería escribir una línea en `/var/log/heartbeat.log` cada 5 segundos,
 pero no arranca.
 

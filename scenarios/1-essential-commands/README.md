@@ -12,3 +12,6 @@ Competencias oficiales:
 `ec-00-apropos` (documentación del sistema: `man`, `apropos`) no es una competencia
 oficial del temario actual, pero sirve para todo el examen y vive acá porque es una
 habilidad de comandos esenciales.
+
+Teoría del dominio: `teoria/1-essential-commands/` (una guía por competencia y un
+`cheatsheet.md`).

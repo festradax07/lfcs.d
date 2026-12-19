@@ -2,6 +2,8 @@
 
 **Dominio:** transversal · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/00-documentacion.md` (leela antes, no durante)
+
 En el examen no hay buscador: la referencia es lo que trae el sistema. Este escenario
 te obliga a llegar a cada comando desde `apropos`, `man -k`, `whatis` y `man`.
 

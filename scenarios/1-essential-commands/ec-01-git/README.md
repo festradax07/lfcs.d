@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Basic Git Operations · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/01-git.md` (leela antes, no durante)
+
 El repo `/opt/lab/01/app` tiene la configuración de un servicio. Alguien subió un cambio que
 lo rompe y hay que corregirlo **sin reescribir la historia**.
 

@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Work with SSL certificates · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/06-ssl.md` (leela antes, no durante)
+
 En `/opt/lab/06` hay un certificado y dos claves privadas. Solo una de las claves corresponde
 al certificado.
 

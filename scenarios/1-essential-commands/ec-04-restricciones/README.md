@@ -2,6 +2,8 @@
 
 **Dominio:** Essential Commands · Determine application and service specific constraints · **Nodo:** cualquiera
 
+**Teoría:** `teoria/1-essential-commands/04-restricciones.md` (leela antes, no durante)
+
 `lab-api.service` tiene que responder `ok` en el puerto 8080, pero no levanta. Leé lo que
 dice el servicio antes de tocar nada: hay más de un problema.
 
