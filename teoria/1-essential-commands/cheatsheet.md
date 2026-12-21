@@ -138,6 +138,69 @@ openssl x509 -in c.crt -outform DER -out c.der     openssl pkcs12 -export -inkey
 Confiar en una CA: Ubuntu `/usr/local/share/ca-certificates/*.crt` + `update-ca-certificates` ·
 Alma `/etc/pki/ca-trust/source/anchors/` + `update-ca-trust`.
 
+## Archivos y enlaces
+
+```bash
+mkdir -p a/{b,c}   cp -a src/ dst/ (conserva todo)   cp -a src/. dst/ (contenido)
+mv -t dir/ a b     rm -r dir   rmdir dir   rm -- -raro   \cp (saltar alias -i en Alma)
+ln orig hard       ln -s /ruta/abs enlace   ln -sr  ln -sfn   readlink -f enlace
+ls -li   stat f    find / -xdev -samefile f | -inum N   find . -xtype l (rotos)
+```
+
+Hard link: mismo inodo, no cruza filesystems, no a directorios. Symlink: ruta, puede romperse.
+`ln` = como `cp`: **primero lo que existe**.
+
+## Permisos
+
+```bash
+chmod 640 f   chmod u+x,g-w,o= f   chmod -R u=rwX,go=rX dir   chmod g-s dir (00755)
+chown ana:dev f   chown ana: f   chown -R app: dir   (chown primero, chmod de bits después)
+umask 027 (→ 640/750)   namei -l /ruta   stat -c '%a %U:%G %n' f
+chmod 4755 (SUID) 2775 (SGID dir: hereda grupo) 1777 (sticky: solo el dueño borra) 3770
+find / -xdev -type f -perm -4000 | -perm /6000 | -perm -o+w   find / -nouser
+```
+
+Dir: `r` listar · `w` crear/borrar (con `x`) · `x` entrar. `S`/`T` mayúscula = falta la `x`.
+Umask usuario: Ubuntu `0002`, Alma `0022`. `getfacl` en Ubuntu: `apt install acl`.
+
+## Buscar
+
+```bash
+find /var -type f -name '*.log' -size +5M -mtime -7 -user x -printf '%s %p\n' > out 2>/dev/null
+find . \( -name '*.a' -o -name '*.b' \) -exec chmod 640 {} +      find ... -print0 | xargs -0 rm
+find / -maxdepth 2 -newermt '2026-12-01' -empty -delete (al final; probar sin -delete)
+type x   which -a x   dpkg -S /ruta | rpm -qf /ruta   locate (instalar + updatedb)
+```
+
+`-size -1M` = vacíos (usar `-1024k`). `-mtime +7` = 8 días o más. Comodines entre comillas.
+
+## Contenido, pagers y vi
+
+```bash
+diff -u a b   diff -rq d1 d2   cmp a b   comm -23 a b (ordenados)   patch f < x.patch
+head -n 20 | tail -n +5 | tail -F   sed -n '10,20p' f   wc -l   cat -A   tac
+cut -d: -f1,7   awk -F: '$3>=1000{print $1}'   paste -sd,   column -t
+sort -t: -k3,3n   sort -u   sort -o f f   sort | uniq -c | sort -rn | head
+tr a-z A-Z   tr -d '\r'   tr -s ' '   sed -i.bak 's|a|b|g' f   sed '/^#/d;/^$/d'
+echo x | sudo tee [-a] /etc/f        # nunca: cmd f > f
+```
+
+`less`: `/` `n` `N` `g` `G` `F` `&patrón` `-N` `q`.
+`vi`: `i a o` · `Esc` · `:wq` `:q!` · `dd yy p u .` · `gg G :42` · `/x n` · `:%s/a/b/g` · `:set nu`.
+Alma: solo `vi` (vim-minimal); sin `vim`, `nano`, `patch`.
+
+## grep y regex
+
+```bash
+grep -i -v -w -x -n -c -o -l -r -A2 -B2 -C2 -E -F -q   grep -r --include='*.conf' x /etc
+grep -Ev '^\s*(#|$)' f                    # sin comentarios ni vacías
+grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' f  # IPs
+grep -o x f | wc -l                       # ocurrencias (no líneas)
+```
+
+`.` uno · `*` 0+ · `+` 1+ · `?` 0/1 · `{n,m}` · `^ $` · `[^x]` · `[[:digit:]]` · `\b` · `( | )` · `\1`.
+BRE (`grep`, `sed`): `\+ \? \| \( \) \{ \}`. ERE (`-E`): sin barras. Patrón **entre comillas simples**.
+
 ## Ubuntu vs Alma en este dominio
 
 | | Ubuntu 24.04 | Alma 9 |
@@ -150,3 +213,7 @@ Alma `/etc/pki/ca-trust/source/anchors/` + `update-ca-trust`.
 | MAC | AppArmor | SELinux Enforcing |
 | CAs | `update-ca-certificates` | `update-ca-trust` |
 | `iotop`, `semanage` | instalar | instalar (`policycoreutils-python-utils`) |
+| Alias `cp/mv/rm -i` de root | no | sí |
+| umask de usuario | `0002` | `0022` |
+| Editor | `vim`, `nano` | solo `vi` (vim-minimal) |
+| `locate` | `plocate` (instalar) | `mlocate` (instalar) |

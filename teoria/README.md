@@ -30,7 +30,7 @@ entre Ubuntu y Alma y cómo encontrarlo en el examen, donde no hay internet.
 
 | Dominio | Peso | Guías | Cheatsheet |
 |---|---|---|---|
-| [Essential Commands](1-essential-commands/README.md) | 20 % | 7 | [cheatsheet](1-essential-commands/cheatsheet.md) |
+| [Essential Commands](1-essential-commands/README.md) | 20 % | 12 | [cheatsheet](1-essential-commands/cheatsheet.md) |
 | Operations Deployment | 25 % | — | — |
 | Networking | 25 % | — | — |
 | Storage | 20 % | — | — |
